@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <script>
+    (function(){
+        const typeMap = {
+            floral: 'https://source.unsplash.com/600x400/?perfume,rose,floral',
+            woody:  'https://source.unsplash.com/600x400/?perfume,wood,cedar',
+            fresh:  'https://source.unsplash.com/600x400/?perfume,ocean,citrus',
+            oriental:'https://source.unsplash.com/600x400/?perfume,spice,saffron'
+        };
+        const defaultImg = 'https://source.unsplash.com/600x400/?perfume,bottle';
+
+        function getTypeFromCard(card){
+            const meta = card.querySelector('.meta');
+            if(!meta) return '';
+            const parts = (meta.textContent||'').split('•').map(s=>s.trim());
+            return (parts[1]||'').toLowerCase();
+        }
+
+        function applyImages(){
+            document.querySelectorAll('#products .card .img').forEach(el=>{
+                const card = el.closest('.card');
+                const type = getTypeFromCard(card);
+                const url = typeMap[type] || defaultImg;
+                el.style.backgroundImage = 'url(' + url + ')';
+                el.style.backgroundSize = 'cover';
+                el.style.backgroundPosition = 'center';
+                el.style.backgroundRepeat = 'no-repeat';
+                el.style.backgroundColor = '#fff';
+            });
+        }
+
+        // Ensure initial run and observe product container after it's available
+        document.addEventListener('DOMContentLoaded', ()=>{
+            applyImages();
+            const productsContainer = document.getElementById('products');
+            if(productsContainer){
+                const mo = new MutationObserver(applyImages);
+                mo.observe(productsContainer, { childList: true, subtree: true });
+            }
+        });
+    })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aurora Perfumes — Buy & Sell Fine Fragrances</title>
+    <style>
+        :root{
+            --bg:#f7f7fa; --card:#fff; --muted:#6b7280; --accent:#6d28d9;
+            --accent-2:#f97316; --success:#10b981; --danger:#ef4444;
+            --glass: rgba(255,255,255,0.6);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+        *{box-sizing:border-box}
+        /* Page background + subtle texture */
+        body{
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.00) 40%),
+                linear-gradient(180deg, #f3f4ff 0%, #eef2ff 50%, #f7f7fa 100%);
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        /* Contact pill: phone number + location */
+        body::after{
+            content: "📞 +1 (555) 123-4567   ·   📍 New York, NY";
+            position: fixed;
+            top: 18px;
+            left: 24px;
+            z-index: 60;
+            background: rgba(255,255,255,0.9);
+            color: #0f172a;
+            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            pointer-events: none; /* decorative only; set to auto if you later add links */
+        }
+
+        /* hide contact pill on very small screens to avoid overlap */
+        @media (max-width:420px){
+            body::after{ display:none; }
+        }
+
+        /* Light dotted texture overlay for depth */
+        body::before{
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(15,23,42,0.02) 1px, transparent 1px);
+            background-size: 12px 12px;
+            pointer-events: none;
+            z-index: -1;
+            mix-blend-mode: overlay;
+        }
+
+        /* Make hero-right more photographic/ambient */
+        .hero-right{
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(250,250,255,0.5));
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-right::after{
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at 20% 30%, rgba(109,40,217,0.08), transparent 25%),
+                              radial-gradient(circle at 80% 70%, rgba(249,115,22,0.06), transparent 20%);
+            pointer-events: none;
+        }
+
+        /* Product image: use a decorative perfume silhouette as background.
+           JS inserts an inline SVG; hide it so the CSS background shows instead. */
+        .img{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><rect x='10' y='20' width='100' height='44' rx='8' fill='%23ffffff' fill-opacity='0.14'/><rect x='44' y='10' width='32' height='18' rx='6' fill='%23ffffff' fill-opacity='0.12'/><circle cx='60' cy='42' r='12' fill='%23ffffff' fill-opacity='0.10'/></svg>");
+            background-repeat: no-repeat;
+            background-position: center 42%;
+            background-size: 70% 70%;
+            box-shadow: inset 0 -12px 24px rgba(16,24,40,0.03);
+        }
+
+        /* hide the inline svg that JS injects so our image shows */
+        .img svg{ display:none !important; }
+
+        /* Optional: give each product card a tasteful photo-like vignette */
+        .card{
+            position: relative;
+            overflow: visible;
+        }
+        .card::after{
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(120px 80px at 50% 22%, rgba(0,0,0,0.02), transparent 40%);
+            border-radius: inherit;
+        }
+
+        /* Small tweak: make logo more glossy */
+        .logo{
+            background-image: linear-gradient(135deg, var(--accent), #8b5cf6), radial-gradient(circle at 30% 20%, rgba(255,255,255,0.18), transparent 20%);
+        }
+        html,body{height:100%}
+        body{
+            margin:0; background:linear-gradient(180deg,var(--bg),#eef2ff);
+            color:#111827; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+        }
+
+        /* Layout */
+        .container{max-width:1100px;margin:24px auto;padding:16px;}
+        header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+        .brand{display:flex;gap:12px;align-items:center}
+        .logo{
+            width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);
+            display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 6px 18px rgba(109,40,217,0.18)
+        }
+        h1{font-size:18px;margin:0}
+        .tag{font-size:12px;color:var(--muted)}
+
+        nav{display:flex;gap:8px;align-items:center}
+        .search{display:flex;align-items:center;background:var(--card);padding:8px;border-radius:8px;gap:8px;box-shadow:0 2px 6px rgba(15,23,42,0.04)}
+        .search input{border:0;outline:0;background:transparent;width:220px;font-size:14px}
+        .filters{display:flex;gap:8px;align-items:center}
+
+        button{cursor:pointer;border:0;background:transparent;padding:8px;border-radius:8px}
+        .btn-primary{background:var(--accent);color:white;padding:8px 12px;border-radius:10px}
+        .btn-ghost{background:transparent;color:var(--muted)}
+        .cart-btn{position:relative}
+        .badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:white;font-size:12px;padding:3px 6px;border-radius:999px}
+
+        /* Hero */
+        .hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding:18px;border-radius:12px;background:linear-gradient(90deg,rgba(109,40,217,0.08),rgba(249,115,22,0.04));box-shadow:0 8px 30px rgba(99,102,241,0.05)}
+        .hero-left{flex:1}
+        .hero h2{margin:0 0 6px 0}
+        .hero p{margin:0;color:var(--muted)}
+        .hero-right{width:160px;height:120px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,#fff,rgba(255,255,255,0.6));box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+
+        /* Products */
+        .controls{display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+        .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:10px}
+        .img{height:140px;border-radius:10px;background:linear-gradient(180deg,#fff, #fafafa);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)}
+        .product-title{font-weight:600;font-size:15px;margin:0}
+        .meta{font-size:13px;color:var(--muted)}
+        .price{font-weight:700;color:var(--accent);font-size:16px}
+        .card-actions{display:flex;gap:8px;margin-top:auto;align-items:center}
+
+        /* Cart sidebar */
+        .cart{position:fixed;right:18px;top:80px;width:340px;max-height:80vh;background:var(--card);box-shadow:0 30px 60px rgba(15,23,42,0.12);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+        .cart h3{margin:0}
+        .cart-item{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfbff)}
+        .qty{display:flex;align-items:center;gap:6px}
+        .small{font-size:13px;color:var(--muted)}
+
+        /* Footer */
+        footer{margin-top:28px;padding:12px;text-align:center;color:var(--muted);font-size:13px}
+
+        /* Responsive */
+        @media (max-width:720px){
+            .hero{flex-direction:column;align-items:flex-start}
+            .search input{width:120px}
+            .cart{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:60vh}
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <header>
+            <div class="brand">
+                <div class="logo" aria-hidden>AP</div>
+                <div>
+                    <h1>Aurora Perfumes</h1>
+                    <div class="tag">Fine perfumes — Buy & Sell</div>
+                </div>
+            </div>
+
+            <nav aria-label="Main navigation">
+                <div class="search" role="search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <input id="search" type="search" placeholder="Search perfumes, brands..." />
+                </div>
+                <div class="filters">
+                    <select id="category" title="Filter by category">
+                        <option value="all">All Types</option>
+                        <option value="floral">Floral</option>
+                        <option value="woody">Woody</option>
+                        <option value="fresh">Fresh</option>
+                        <option value="oriental">Oriental</option>
+                    </select>
+                    <select id="sort" title="Sort products">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price ↑</option>
+                        <option value="price-desc">Price ↓</option>
+                        <option value="name-asc">Name A-Z</option>
+                    </select>
+                    <button id="clearFilters" class="btn-ghost" title="Clear filters">Reset</button>
+                    <button id="openCart" class="cart-btn btn-primary" aria-haspopup="dialog" aria-expanded="false">
+                        Cart <span id="cartCount" class="badge" style="display:none">0</span>
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-left">
+                <h2 id="hero-title">Discover Signature Scents</h2>
+                <p>Buy premium perfumes or list your own. Fast checkout, secure payment, and real reviews.</p>
+                <div style="margin-top:10px;">
+                    <button id="shopNow" class="btn-primary">Shop Now</button>
+                    <button id="sellPerfume" class="btn-ghost">Sell with Us</button>
+                </div>
+            </div>
+            <div class="hero-right" aria-hidden>
+                <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="8" width="104" height="64" rx="12" fill="url(#g)"/>
+                    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f8faff"/></linearGradient></defs>
+                </svg>
+            </div>
+        </section>
+
+        <section>
+            <div class="controls">
+                <div class="small" id="resultsInfo">Showing products</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <label class="small">Price</label>
+                    <input id="maxPrice" type="range" min="10" max="350" value="350" />
+                    <div class="small" id="priceLabel">$350</div>
+                </div>
+            </div>
+
+            <main>
+                <div id="products" class="grid" aria-live="polite"></div>
+            </main>
+        </section>
+
+        <footer>
+            © <span id="year"></span> Aurora Perfumes — Terms & Privacy apply.
+        </footer>
+    </div>
+
+    <!-- Cart (hidden until items added) -->
+    <aside id="cart" class="cart" style="display:none" aria-label="Shopping cart">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3>Cart</h3>
+            <div><button id="closeCart" class="btn-ghost">Close</button></div>
+        </div>
+        <div id="cartItems" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed #eee">
+            <div>
+                <div class="small">Subtotal</div>
+                <div id="subtotal" style="font-weight:700">$0</div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <button id="clearCart" class="btn-ghost">Clear</button>
+                <button id="checkout" class="btn-primary">Checkout</button>
+            </div>
+        </div>
+    </aside>
+
+    <template id="productTpl">
+        <article class="card" role="article">
+            <div class="img" aria-hidden></div>
+            <div>
+                <h4 class="product-title"></h4>
+                <div class="meta"></div>
+                <div class="price"></div>
+            </div>
+            <div class="card-actions">
+                <button class="add btn-primary">Add to cart</button>
+                <button class="view btn-ghost">Details</button>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        // Sample product data
+        const PRODUCTS = [
+            { id: 'p1', name: 'Moonlight Bloom', brand: 'Eclat', type: 'floral', price: 89, rating:4.6, desc:'A luminous floral bouquet with peony and jasmine.'},
+            { id: 'p2', name: 'Cedar Noir', brand: 'Aurum', type: 'woody', price: 120, rating:4.8, desc:'Warm cedar, vetiver and subtle amber notes.'},
+            { id: 'p3', name: 'Ocean Mist', brand: 'Breeze', type: 'fresh', price: 45, rating:4.2, desc:'Crisp aquatic notes with citrus and sea salt.'},
+            { id: 'p4', name: 'Saffron Dusk', brand: 'Noire', type: 'oriental', price: 160, rating:4.9, desc:'Exotic saffron, rose and smoky oud.'},
+            { id: 'p5', name: 'Velvet Rose', brand: 'Eclat', type: 'floral', price: 75, rating:4.4, desc:'Soft rose layered over creamy musk.'},
+            { id: 'p6', name: 'Citrus Zest', brand: 'Breeze', type: 'fresh', price: 35, rating:4.0, desc:'Bright lemon, bergamot and light neroli.'},
+            { id: 'p7', name: 'Spice Route', brand: 'Aurum', type: 'oriental', price: 140, rating:4.7, desc:'Cardamom, cinnamon and rich leather.'},
+            { id: 'p8', name: 'Forest Whisper', brand: 'Noire', type: 'woody', price: 95, rating:4.5, desc:'Pine, sandalwood and soft green moss.'}
+        ];
+
+        // State & persistence
+        let state = {
+            products: PRODUCTS.slice(),
+            query: '',
+            category: 'all',
+            sort: 'featured',
+            maxPrice: 350,
+            cart: JSON.parse(localStorage.getItem('cart')||'{}')
+        };
+
+        // Elements
+        const productsEl = document.getElementById('products');
+        const tpl = document.getElementById('productTpl');
+        const searchEl = document.getElementById('search');
+        const categoryEl = document.getElementById('category');
+        const sortEl = document.getElementById('sort');
+        const maxPriceEl = document.getElementById('maxPrice');
+        const priceLabel = document.getElementById('priceLabel');
+        const resultsInfo = document.getElementById('resultsInfo');
+        const cartCount = document.getElementById('cartCount');
+        const cartEl = document.getElementById('cart');
+        const cartItemsEl = document.getElementById('cartItems');
+        const subtotalEl = document.getElementById('subtotal');
+        const openCartBtn = document.getElementById('openCart');
+        const closeCartBtn = document.getElementById('closeCart');
+        const clearCartBtn = document.getElementById('clearCart');
+        const checkoutBtn = document.getElementById('checkout');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const yearEl = document.getElementById('year');
+
+        // Utils
+        const format = v => '$' + v.toFixed(2);
+        const saveCart = () => localStorage.setItem('cart', JSON.stringify(state.cart));
+
+        // Render products
+        function renderProducts(){
+            const q = state.query.trim().toLowerCase();
+            let list = state.products.filter(p=>{
+                if(state.category !== 'all' && p.type !== state.category) return false;
+                if(p.price > state.maxPrice) return false;
+                if(q && !(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            if(state.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+            if(state.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+            if(state.sort==='name-asc') list.sort((a,b)=>a.name.localeCompare(b.name));
+            // featured: keep original order
+
+            productsEl.innerHTML = '';
+            resultsInfo.textContent = `${list.length} product(s) found`;
+
+            list.forEach(p=>{
+                const node = tpl.content.cloneNode(true);
+                const art = node.querySelector('.card');
+                const img = node.querySelector('.img');
+                const title = node.querySelector('.product-title');
+                const meta = node.querySelector('.meta');
+                const price = node.querySelector('.price');
+                const add = node.querySelector('.add');
+                const view = node.querySelector('.view');
+
+                // Simple SVG perfume bottle preview (color derived from id)
+                const color = ['#f97316','#6d28d9','#06b6d4','#ef4444','#10b981','#f59e0b','#8b5cf6','#0ea5a4'][Math.abs(hash(p.id))%8];
+                img.innerHTML = `<svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                    <rect x="10" y="20" width="100" height="44" rx="8" fill="${color}" opacity="0.14"/>
+                    <rect x="44" y="10" width="32" height="18" rx="6" fill="${color}" opacity="0.18"/>
+                    <circle cx="60" cy="42" r="12" fill="${color}" opacity="0.24"/>
+                </svg>`;
+
+                title.textContent = p.name;
+                meta.textContent = `${p.brand} • ${p.type} • ${p.rating}★`;
+                price.textContent = format(p.price);
+
+                add.addEventListener('click', ()=> addToCart(p.id));
+                view.addEventListener('click', ()=> showDetails(p));
+                productsEl.appendChild(node);
+            });
+        }
+
+        function hash(s){
+            let h=0; for(let i=0;i<s.length;i++) h = ((h<<5)-h)+s.charCodeAt(i); return h;
+        }
+
+        // Cart functions
+        function addToCart(productId, qty=1){
+            state.cart[productId] = (state.cart[productId]||0) + qty;
+            saveCart(); renderCart(); showCart(true);
+        }
+
+        function removeFromCart(productId){
+            delete state.cart[productId];
+            saveCart(); renderCart();
+        }
+
+        function changeQty(productId, delta){
+            const cur = state.cart[productId]||0;
+            const n = cur + delta;
+            if(n <= 0) removeFromCart(productId);
+            else { state.cart[productId] = n; saveCart(); renderCart(); }
+        }
+
+        function clearCart(){
+            state.cart = {}; saveCart(); renderCart(); hideCart();
+        }
+
+        function renderCart(){
+            const items = Object.entries(state.cart);
+            cartItemsEl.innerHTML = '';
+            if(items.length===0){
+                cartItemsEl.innerHTML = '<div class="small">Your cart is empty.</div>';
+                subtotalEl.textContent = format(0);
+                cartCount.style.display='none';
+                openCartBtn.setAttribute('aria-expanded','false');
+                return;
+            }
+            cartCount.style.display='inline-block';
+            cartCount.textContent = items.reduce((s,[_id,qty])=>s+qty,0);
+            let total = 0;
+            items.forEach(([id,qty])=>{
+                const p = PRODUCTS.find(x=>x.id===id);
+                if(!p) return;
+                total += p.price * qty;
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+                    <div style="width:56px;height:56px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)">${p.brand[0]||'P'}</div>
+                    <div style="flex:1">
+                        <div style="font-weight:700">${p.name}</div>
+                        <div class="small">${p.brand} • ${format(p.price)}</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:end;gap:6px">
+                        <div class="qty">
+                            <button class="btn-ghost dec" title="Decrease">−</button>
+                            <div class="small">${qty}</div>
+                            <button class="btn-ghost inc" title="Increase">+</button>
+                        </div>
+                        <button class="btn-ghost rem small" title="Remove">Remove</button>
+                    </div>
+                `;
+                el.querySelector('.inc').addEventListener('click', ()=> changeQty(id,1));
+                el.querySelector('.dec').addEventListener('click', ()=> changeQty(id,-1));
+                el.querySelector('.rem').addEventListener('click', ()=> removeFromCart(id));
+                cartItemsEl.appendChild(el);
+            });
+            subtotalEl.textContent = format(total);
+        }
+
+        // UI helpers
+        function showCart(show=true){ cartEl.style.display = show ? 'flex' : 'none'; openCartBtn.setAttribute('aria-expanded', String(show)); }
+        function hideCart(){ showCart(false); }
+
+        // Product details modal (simple alert style)
+        function showDetails(p){
+            const body = `${p.name} — ${p.brand}\nType: ${p.type}\nRating: ${p.rating}★\n\n${p.desc}\n\nPrice: ${format(p.price)}\n\nClick OK to add to cart.`;
+            if(confirm(body)) addToCart(p.id);
+        }
+
+        // Search & filters
+        function applyFilters(){
+            state.query = searchEl.value;
+            state.category = categoryEl.value;
+            state.sort = sortEl.value;
+            state.maxPrice = Number(maxPriceEl.value);
+            priceLabel.textContent = '$' + state.maxPrice;
+            renderProducts();
+        }
+
+        // Events
+        searchEl.addEventListener('input', ()=> applyFilters());
+        categoryEl.addEventListener('change', ()=> applyFilters());
+        sortEl.addEventListener('change', ()=> applyFilters());
+        maxPriceEl.addEventListener('input', ()=> applyFilters());
+        clearFiltersBtn.addEventListener('click', ()=>{
+            searchEl.value=''; categoryEl.value='all'; sortEl.value='featured'; maxPriceEl.value=350; applyFilters();
+        });
+
+        openCartBtn.addEventListener('click', ()=> showCart(true));
+        closeCartBtn.addEventListener('click', ()=> hideCart());
+        clearCartBtn.addEventListener('click', ()=> { if(confirm('Clear cart?')) clearCart(); });
+        checkoutBtn.addEventListener('click', ()=>{
+            const items = Object.keys(state.cart);
+            if(items.length===0){ alert('Cart is empty.'); return; }
+            // Simulated checkout flow
+            const name = prompt('Enter your name for checkout:');
+            if(!name) return;
+            alert(`Thank you, ${name}! Your order has been placed.\nWe will contact you for shipping and payment.`);
+            clearCart();
+        });
+
+        // Small UX behaviors
+        document.getElementById('shopNow').addEventListener('click', ()=> { window.scrollTo({top: document.getElementById('products').offsetTop - 20, behavior:'smooth'}); });
+        document.getElementById('sellPerfume').addEventListener('click', ()=> {
+            const title = prompt('Perfume title:'); if(!title) return;
+            const price = Number(prompt('Price (USD):', '50')) || 50;
+            const type = prompt('Type (floral/woody/fresh/oriental):', 'floral') || 'floral';
+            const brand = prompt('Brand name:', 'Indie') || 'Indie';
+            const id = 'p' + (Math.random()*1e6|0);
+            const newP = { id, name:title, brand, type, price, rating:4.3, desc:'User-listed perfume.' };
+            PRODUCTS.push(newP);
+            state.products = PRODUCTS.slice();
+            applyFilters();
+            alert('Your listing has been created and is visible to buyers.');
+        });
+
+        // Init
+        (function init(){
+            yearEl.textContent = new Date().getFullYear();
+            maxPriceEl.min = 10; maxPriceEl.max = 350; maxPriceEl.value = state.maxPrice;
+            priceLabel.textContent = '$' + state.maxPrice;
+            state.products = PRODUCTS.slice();
+            renderProducts();
+            renderCart();
+        })();
+
+    </script>
+</body>
+</html>
