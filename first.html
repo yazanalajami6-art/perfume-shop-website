@@ -1,0 +1,382 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Perfume Shop</title>
+    <style>
+        :root{--bg:#fbfbfc;--card:#fff;--muted:#6b6b73;--accent:#b76ba3;--accent-2:#f5c7e6}
+        *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);color:#111}
+        header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:linear-gradient(90deg,#fff 0,#fff0 100%);position:sticky;top:0;z-index:10;border-bottom:1px solid #eee}
+        .brand{display:flex;gap:12px;align-items:center}
+        .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#f29ecb);display:grid;place-items:center;color:#fff;font-weight:700}
+        nav{display:flex;gap:16px}
+        nav a{color:var(--muted);text-decoration:none;padding:8px;border-radius:8px}
+        nav a:hover{background:#fff;color:#111}
+        .controls{display:flex;gap:12px;align-items:center}
+        .search{padding:8px 12px;border-radius:999px;border:1px solid #e6e6ea;background:#fff;min-width:200px}
+        .icon-btn{background:#fff;border:1px solid #eee;padding:8px;border-radius:10px;cursor:pointer}
+        main{max-width:1100px;margin:28px auto;padding:0 18px}
+        .hero{display:flex;gap:24px;align-items:center;background:linear-gradient(90deg,var(--accent-2),#fff);padding:28px;border-radius:12px}
+        .hero-info{flex:1}
+        .hero h1{margin:0;font-size:28px}
+        .hero p{color:var(--muted);margin-top:8px}
+        .hero-cta{margin-top:14px}
+        .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer}
+        .layout{display:grid;grid-template-columns:240px 1fr;gap:20px;margin-top:20px}
+        .filters{background:var(--card);padding:16px;border-radius:12px;border:1px solid #eee;height:fit-content}
+        .filters h3{margin:0 0 10px 0}
+        .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+        .card{background:var(--card);padding:12px;border-radius:12px;border:1px solid #eee;display:flex;flex-direction:column;gap:10px}
+        .thumb{height:140px;border-radius:10px;background:#f3f3f6;display:grid;place-items:center;color:#fff;font-weight:600}
+        .meta{display:flex;justify-content:space-between;align-items:center}
+        .price{font-weight:700}
+        .card button{margin-top:auto}
+        footer{margin-top:36px;padding:26px;background:#fff;border-top:1px solid #eee;border-radius:12px}
+        .cart-bubble{background:var(--accent);color:#fff;padding:4px 8px;border-radius:999px;font-weight:700;font-size:13px;margin-left:6px}
+        /* modal / cart */
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;z-index:40}
+        .panel{background:#fff;padding:18px;border-radius:12px;max-width:720px;width:92%;max-height:80vh;overflow:auto}
+        .cart-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed #eee}
+        .qty{display:flex;gap:6px;align-items:center}
+        .small{font-size:13px;color:var(--muted)}
+        @media (max-width:800px){.layout{grid-template-columns:1fr}.filters{order:2}.hero{flex-direction:column;align-items:flex-start}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo">PS</div>
+            <div>
+                <div style="font-weight:700">Perfume Shop</div>
+                <div style="font-size:12px;color:var(--muted)">Fine fragrances, delivered</div>
+            </div>
+        </div>
+        <nav>
+            <a href="#products">Products</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="controls">
+            <input id="search" class="search" placeholder="Search perfumes, notes, brands" />
+            <button id="cartBtn" class="icon-btn" title="Open cart">Cart <span id="cartCount" class="cart-bubble" style="display:none">0</span></button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-info">
+                <h1>Discover signature scents</h1>
+                <p>Handpicked perfumes for every mood. Browse by notes, brand or occasion.</p>
+                <div class="hero-cta">
+                    <button class="btn" id="shopNow">Shop Now</button>
+                </div>
+            </div>
+            <div style="width:260px">
+                <div style="background:linear-gradient(135deg,#fff,#fff0);border-radius:12px;padding:16px;border:1px solid #eee">
+                    <div style="font-weight:700">Free sample with every order</div>
+                    <div class="small" style="margin-top:6px">Limited time offer — while stocks last</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="layout" id="products">
+            <aside class="filters">
+                <h3>Filters</h3>
+                <div style="margin-bottom:10px">
+                    <label class="small">Category</label>
+                    <select id="category" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #eee">
+                        <option value="all">All</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:10px">
+                    <label class="small">Sort</label>
+                    <select id="sort" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #eee">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price: Low → High</option>
+                        <option value="price-desc">Price: High → Low</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="small">Price range</label>
+                    <div class="small" style="margin-top:6px">$<span id="minPrice">10</span> — $<span id="maxPrice">200</span></div>
+                </div>
+            </aside>
+
+            <section style="min-height:200px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <h2 style="margin:0">Featured perfumes</h2>
+                    <div class="small" id="resultCount"></div>
+                </div>
+
+                <div class="product-grid" id="grid"></div>
+            </section>
+        </div>
+
+        <footer id="contact">
+            <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+                <div>
+                    <div style="font-weight:700">Perfume Shop</div>
+                    <div class="small">© <span id="year"></span> Perfume Shop. All rights reserved.</div>
+                </div>
+                <form id="contactForm" style="display:flex;gap:8px;align-items:center">
+                    <input id="email" type="email" placeholder="Your email" style="padding:8px;border-radius:8px;border:1px solid #eee" required />
+                    <button class="btn" type="submit">Subscribe</button>
+                </form>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Cart / modal overlay -->
+    <div id="overlay" class="overlay" aria-hidden="true">
+        <div class="panel" role="dialog" aria-modal="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div style="font-weight:700">Your Cart</div>
+                <div><button id="closeCart" class="icon-btn">Close</button></div>
+            </div>
+            <div id="cartItems"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+                <div class="small" id="cartTotal">Total: $0.00</div>
+                <div style="display:flex;gap:8px">
+                    <button id="clearCart" class="icon-btn">Clear</button>
+                    <button id="checkout" class="btn">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const products = [
+            {id:1,name:"Velvet Rose",brand:"Aroma & Co",price:78,category:"Floral",notes:"rose, vanilla, musk",color:"#d47aa6"},
+            {id:2,name:"Citrus Zing",brand:"Sun Atelier",price:46,category:"Citrus",notes:"lemon, bergamot, mint",color:"#f6d365"},
+            {id:3,name:"Noir Amber",brand:"Maison Lune",price:120,category:"Oriental",notes:"amber, oud, spice",color:"#a16b4a"},
+            {id:4,name:"Ocean Mist",brand:"Blue Harbor",price:55,category:"Fresh",notes:"marine, jasmine, cedar",color:"#7fc8ff"},
+            {id:5,name:"Green Fig",brand:"Botanique",price:64,category:"Green",notes:"fig, green leaves, musk",color:"#b9d68a"},
+            {id:6,name:"Vanilla Sky",brand:"Sweet Atelier",price:88,category:"Gourmand",notes:"vanilla, caramel, tonka",color:"#f2c6a0"},
+            {id:7,name:"Spice Route",brand:"Nomad",price:99,category:"Woody",notes:"cedar, cardamom, leather",color:"#c38966"},
+            {id:8,name:"Lavender Calm",brand:"Provence",price:39,category:"Floral",notes:"lavender, sage, amber",color:"#c6c6f2"}
+        ];
+
+        // State
+        let state = {
+            query: '',
+            category: 'all',
+            sort: 'featured',
+            cart: JSON.parse(localStorage.getItem('ps_cart')||'[]')
+        };
+
+        // Utils
+        const $ = id=>document.getElementById(id);
+        const currency = v=>'$'+v.toFixed(2);
+
+        // Init
+        const grid = $('grid'), cat = $('category'), search = $('search'), sortSel = $('sort'), resultCount = $('resultCount'), cartCount = $('cartCount'), yearSpan = $('year');
+        yearSpan.textContent = new Date().getFullYear();
+
+        // Populate categories
+        const cats = ['all', ...new Set(products.map(p=>p.category))];
+        cats.forEach(c=>cat.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+
+        // Render products
+        function render(){
+            const q = state.query.trim().toLowerCase();
+            let list = products.filter(p=>{
+                return (state.category==='all' || p.category===state.category) &&
+                             (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.notes.toLowerCase().includes(q));
+            });
+
+            if(state.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+            if(state.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+            if(state.sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+
+            grid.innerHTML = '';
+            list.forEach(p=>{
+                const html = `
+                    <div class="card">
+                        <div class="thumb" style="background:${p.color}">${p.brand}</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <div>
+                                <div style="font-weight:700">${p.name}</div>
+                                <div class="small">${p.notes}</div>
+                            </div>
+                            <div class="price">${currency(p.price)}</div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:8px">
+                            <button class="btn" onclick="viewProduct(${p.id})">View</button>
+                            <button class="icon-btn" onclick="addToCart(${p.id})">Add</button>
+                        </div>
+                    </div>`;
+                grid.insertAdjacentHTML('beforeend', html);
+            });
+            resultCount.textContent = `${list.length} result${list.length!==1?'s':''}`;
+            updateCartCount();
+        }
+
+        // Product detail modal (basic)
+        window.viewProduct = function(id){
+            const p = products.find(x=>x.id===id);
+            const overlay = document.createElement('div');
+            overlay.style.position='fixed';overlay.style.inset=0;overlay.style.display='grid';overlay.style.placeItems='center';overlay.style.background='rgba(0,0,0,0.35)';
+            overlay.style.zIndex=60;
+            overlay.innerHTML = `<div style="background:#fff;padding:18px;border-radius:12px;max-width:520px;width:92%">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div style="font-weight:700">${p.name}</div>
+                    <button class="icon-btn" id="closeX">Close</button>
+                </div>
+                <div style="display:flex;gap:16px;margin-top:12px;align-items:center">
+                    <div style="width:120px;height:120px;border-radius:12px;background:${p.color};display:grid;place-items:center;color:#fff;font-weight:700">${p.brand}</div>
+                    <div>
+                        <div class="small">${p.brand} • ${p.category}</div>
+                        <div style="margin-top:8px">${p.notes}</div>
+                        <div style="font-weight:700;margin-top:8px">${currency(p.price)}</div>
+                        <div style="margin-top:12px;display:flex;gap:8px">
+                            <button class="btn" id="addNow">Add to cart</button>
+                            <button class="icon-btn" id="close2">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.appendChild(overlay);
+            overlay.querySelector('#closeX').onclick=overlay.querySelector('#close2').onclick=()=>overlay.remove();
+            overlay.querySelector('#addNow').onclick=()=>{
+                addToCart(id);
+                overlay.remove();
+            };
+        };
+
+        // Cart functions
+        function saveCart(){ localStorage.setItem('ps_cart', JSON.stringify(state.cart)); }
+        function updateCartCount(){
+            const totalItems = state.cart.reduce((s,i)=>s+i.qty,0);
+            if(totalItems>0){cartCount.style.display='inline-block';cartCount.textContent=totalItems;} else cartCount.style.display='none';
+            $('cartTotal') && ($('cartTotal').textContent = 'Total: '+currency(state.cart.reduce((s,i)=>s+i.qty*products.find(p=>p.id===i.id).price,0)));
+        }
+
+        function addToCart(id){
+            const item = state.cart.find(i=>i.id===id);
+            if(item) item.qty++;
+            else state.cart.push({id,qty:1});
+            saveCart();
+            render();
+        }
+
+        function openCart(){
+            const overlay = $('overlay');
+            overlay.style.display='flex';
+            overlay.setAttribute('aria-hidden','false');
+            renderCartItems();
+        }
+
+        function closeCart(){
+            const overlay = $('overlay');
+            overlay.style.display='none';
+            overlay.setAttribute('aria-hidden','true');
+        }
+
+        function renderCartItems(){
+            const container = $('cartItems'); container.innerHTML='';
+            if(state.cart.length===0){ container.innerHTML='<div class="small">Your cart is empty.</div>'; $('cartTotal').textContent='Total: $0.00'; return; }
+            state.cart.forEach(ci=>{
+                const p = products.find(x=>x.id===ci.id);
+                const div = document.createElement('div');
+                div.className='cart-item';
+                div.innerHTML = `
+                    <div style="width:64px;height:64px;border-radius:8px;background:${p.color};display:grid;place-items:center;color:#fff;font-weight:700">${p.brand}</div>
+                    <div style="flex:1">
+                        <div style="font-weight:700">${p.name}</div>
+                        <div class="small">${p.brand} • ${p.notes}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="small">${currency(p.price)}</div>
+                        <div class="qty" style="margin-top:8px">
+                            <button class="icon-btn" data-action="dec">-</button>
+                            <div style="min-width:22px;text-align:center">${ci.qty}</div>
+                            <button class="icon-btn" data-action="inc">+</button>
+                        </div>
+                        <div style="margin-top:8px">
+                            <button class="icon-btn" data-action="remove">Remove</button>
+                        </div>
+                    </div>`;
+                div.querySelector('[data-action="inc"]').onclick = ()=>{ ci.qty++; saveCart(); renderCartItems(); updateCartCount(); };
+                div.querySelector('[data-action="dec"]').onclick = ()=>{ if(ci.qty>1){ci.qty--; saveCart(); renderCartItems(); updateCartCount();} };
+                div.querySelector('[data-action="remove"]').onclick = ()=>{ state.cart = state.cart.filter(x=>x.id!==ci.id); saveCart(); renderCartItems(); render(); updateCartCount(); };
+                container.appendChild(div);
+            });
+            $('cartTotal').textContent = 'Total: '+currency(state.cart.reduce((s,i)=>s+i.qty*products.find(p=>p.id===i.id).price,0));
+        }
+
+        // Events
+        search.addEventListener('input', e=>{ state.query = e.target.value; render(); });
+        cat.addEventListener('change', e=>{ state.category = e.target.value; render(); });
+        sortSel.addEventListener('change', e=>{ state.sort = e.target.value; render(); });
+        $('cartBtn').addEventListener('click', openCart);
+        $('closeCart').addEventListener('click', closeCart);
+        $('overlay').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeCart(); });
+        $('clearCart').addEventListener('click', ()=>{ state.cart=[]; saveCart(); renderCartItems(); render(); updateCartCount(); });
+        $('checkout').addEventListener('click', ()=>{ if(state.cart.length===0) return alert('Cart is empty'); alert('Checkout — thank you!'); state.cart=[]; saveCart(); renderCartItems(); render(); updateCartCount(); closeCart(); });
+
+        $('shopNow').addEventListener('click', ()=>{ window.location.hash='#products'; search.focus(); });
+
+        // Contact form
+        $('contactForm').addEventListener('submit', e=>{
+            e.preventDefault();
+            const em = $('email').value.trim();
+            if(!em) return alert('Enter email');
+            alert('Subscribed: '+em);
+            $('email').value='';
+        });
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
+<!-- Shop contact & location widget -->
+<style>
+    .shop-widget{position:fixed;left:18px;bottom:18px;background:#fff;border:1px solid #eee;padding:12px 14px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.06);z-index:70;min-width:220px;font-size:14px}
+    .shop-widget .row{display:flex;align-items:center;gap:10px}
+    .shop-widget .title{font-weight:700}
+    .shop-widget .muted{color:var(--muted);font-size:13px}
+    .shop-widget .btn{padding:8px 10px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+    #mapOverlayShop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:80}
+    #mapPanel{background:#fff;border-radius:12px;max-width:900px;width:94%;max-height:80vh;overflow:hidden;border:1px solid #eee}
+    #mapPanel header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f1f1f1}
+    #mapFrame{width:100%;height:60vh;border:0;display:block}
+    @media (max-width:600px){ .shop-widget{left:12px;right:12px;bottom:12px;min-width:unset} #mapFrame{height:50vh} }
+</style>
+
+<div class="shop-widget" role="region" aria-label="Shop contact information">
+    <div class="row">
+        <div>
+            <div class="title">Perfume Shop</div>
+            <div class="muted">Phone: <a href="tel:+15551234567" id="shopPhone">(555) 123-4567</a></div>
+            <div class="muted" style="margin-top:6px">Address: 123 Scent Lane, Fragrance City, CA 90210</div>
+        </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="viewMapBtn" class="btn" aria-haspopup="dialog">View on map</button>
+    </div>
+</div>
+
+<div id="mapOverlayShop" aria-hidden="true">
+    <div id="mapPanel" role="dialog" aria-modal="true" aria-label="Shop location">
+        <header>
+            <div style="font-weight:700">Perfume Shop — Location</div>
+            <div><button id="closeMap" class="icon-btn">Close</button></div>
+        </header>
+        <iframe id="mapFrame" src="https://www.google.com/maps?q=123+Scent+Lane+Fragrance+City+CA+90210&output=embed" title="Shop location map"></iframe>
+    </div>
+</div>
+
+<script>
+    const viewMapBtn = document.getElementById('viewMapBtn');
+    const mapOverlay = document.getElementById('mapOverlayShop');
+    const closeMap = document.getElementById('closeMap');
+
+    viewMapBtn.addEventListener('click', ()=>{ mapOverlay.style.display='flex'; mapOverlay.setAttribute('aria-hidden','false'); });
+    closeMap.addEventListener('click', ()=>{ mapOverlay.style.display='none'; mapOverlay.setAttribute('aria-hidden','true'); });
+    mapOverlay.addEventListener('click', e=>{ if(e.target===mapOverlay) { mapOverlay.style.display='none'; mapOverlay.setAttribute('aria-hidden','true'); } });
+</script>
