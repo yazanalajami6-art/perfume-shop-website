@@ -1,552 +1,631 @@
 <!doctype html>
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    // floating switch to open an alternate single-file site (no background)
+    const switcher = document.createElement('button');
+    switcher.textContent = 'Open Alternate Site';
+    Object.assign(switcher.style, {
+        position: 'fixed',
+        right: '18px',
+        bottom: '18px',
+        zIndex: 99999,
+        padding: '10px 14px',
+        borderRadius: '10px',
+        border: 'none',
+        background: '#8b5cf6',
+        color: '#fff',
+        fontWeight: 700,
+        cursor: 'pointer',
+        boxShadow: '0 8px 24px rgba(139,92,246,0.18)'
+    });
+    switcher.addEventListener('click', () => {
+        const alt = `<!doctype html>
 <html lang="en">
 <head>
-    <script>
-    (function(){
-        const typeMap = {
-            floral: 'https://source.unsplash.com/600x400/?perfume,rose,floral',
-            woody:  'https://source.unsplash.com/600x400/?perfume,wood,cedar',
-            fresh:  'https://source.unsplash.com/600x400/?perfume,ocean,citrus',
-            oriental:'https://source.unsplash.com/600x400/?perfume,spice,saffron'
-        };
-        const defaultImg = 'https://source.unsplash.com/600x400/?perfume,bottle';
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aromas Studio — Clean</title>
+<style>
+  :root{--accent:#8b5cf6;--muted:#6b7280}
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+    color:#111;
+    background: none; /* no background */
+    background-image: none;
+    background-color: #ffffff; /* neutral plain page */
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid #f1f1f1}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#fff,#f3f0ff);display:grid;place-items:center;font-weight:800;color:var(--accent);box-shadow:0 4px 10px rgba(0,0,0,0.04)}
+  h1{margin:0;font-size:18px;color:#111}
+  main{padding:28px;flex:1}
+  .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .hero-left{max-width:640px}
+  .eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.6px}
+  .hero h2{margin:6px 0 12px;font-size:32px;line-height:1.02;color:#111}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:18px}
+  .card{background:#fff;padding:12px;border-radius:12px;border:1px solid #f1f1f1;display:flex;flex-direction:column;gap:10px}
+  .thumb{height:160px;border-radius:10px;overflow:hidden;background:#fafafa;display:grid;place-items:center}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .meta{display:flex;justify-content:space-between;align-items:center}
+  .price{color:var(--accent);font-weight:700}
+  .btn{padding:8px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+  .add{background:var(--accent);color:#fff}
+  footer{padding:18px 24px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid #f1f1f1}
+  @media(max-width:680px){.hero{flex-direction:column}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">AS</div>
+      <div>
+        <h1>Aromas Studio</h1>
+        <div style="font-size:12px;color:var(--muted)">Curated scents · Small-batch</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input placeholder="Search scents..." aria-label="search" style="padding:8px 10px;border-radius:999px;border:1px solid #eee;outline:0">
+      <div id="cart" style="background:#fafafa;padding:8px 10px;border-radius:10px;border:1px solid #eee">Cart: <span id="cnum">0</span></div>
+    </div>
+  </header>
 
-        function getTypeFromCard(card){
-            const meta = card.querySelector('.meta');
-            if(!meta) return '';
-            const parts = (meta.textContent||'').split('•').map(s=>s.trim());
-            return (parts[1]||'').toLowerCase();
-        }
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">New Arrival</div>
+        <h2>Sensory collections, handcrafted</h2>
+        <p style="color:var(--muted);max-width:560px">Small-batch fragrances inspired by nature. Discover woody, floral, and citrus accords with transparent sourcing.</p>
+      </div>
+      <div style="flex:1;display:flex;justify-content:center">
+        <div style="width:260px;height:260px;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.05)">
+          <img src="https://source.unsplash.com/600x600/?bottle,fragrance" alt="hero" style="width:100%;height:100%;object-fit:cover">
+        </div>
+      </div>
+    </section>
 
-        function applyImages(){
-            document.querySelectorAll('#products .card .img').forEach(el=>{
-                const card = el.closest('.card');
-                const type = getTypeFromCard(card);
-                const url = typeMap[type] || defaultImg;
-                el.style.backgroundImage = 'url(' + url + ')';
-                el.style.backgroundSize = 'cover';
-                el.style.backgroundPosition = 'center';
-                el.style.backgroundRepeat = 'no-repeat';
-                el.style.backgroundColor = '#fff';
-            });
-        }
+    <section class="grid" id="catalog" aria-live="polite">
+      <article class="card">
+        <div class="thumb"><img src="https://source.unsplash.com/500x500/?citrus,perfume" alt=""></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="meta"><div><div style="font-weight:700">Sun Peel</div><div style="font-size:12px;color:var(--muted)">Bright · Citrus</div></div><div class="price">$45</div></div>
+          <div style="display:flex;gap:8px"><button class="btn add" data-title="Sun Peel">$45 — Add</button></div>
+        </div>
+      </article>
 
-        // Ensure initial run and observe product container after it's available
-        document.addEventListener('DOMContentLoaded', ()=>{
-            applyImages();
-            const productsContainer = document.getElementById('products');
-            if(productsContainer){
-                const mo = new MutationObserver(applyImages);
-                mo.observe(productsContainer, { childList: true, subtree: true });
-            }
-        });
-    })();
-    </script>
+      <article class="card">
+        <div class="thumb"><img src="https://source.unsplash.com/500x500/?rose,perfume" alt=""></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="meta"><div><div style="font-weight:700">Velvet Rose</div><div style="font-size:12px;color:var(--muted)">Floral · Soft</div></div><div class="price">$62</div></div>
+          <div style="display:flex;gap:8px"><button class="btn add" data-title="Velvet Rose">$62 — Add</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="https://source.unsplash.com/500x500/?oud,incense" alt=""></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="meta"><div><div style="font-weight:700">Night Oud</div><div style="font-size:12px;color:var(--muted)">Deep · Resinous</div></div><div class="price">$88</div></div>
+          <div style="display:flex;gap:8px"><button class="btn add" data-title="Night Oud">$88 — Add</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="https://source.unsplash.com/500x500/?vanilla,perfume" alt=""></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="meta"><div><div style="font-weight:700">Soft Vanilla</div><div style="font-size:12px;color:var(--muted)">Warm · Gourmand</div></div><div class="price">$52</div></div>
+          <div style="display:flex;gap:8px"><button class="btn add" data-title="Soft Vanilla">$52 — Add</button></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>© Aromas Studio — Simple, sensory, sustainable</footer>
+
+<script>
+(function(){
+    let count = 0;
+    const cnum = document.getElementById('cnum');
+    document.getElementById('catalog').addEventListener('click', function(e){
+        const btn = e.target.closest('.add');
+        if(!btn) return;
+        count++;
+        cnum.textContent = count;
+        const prev = btn.innerHTML;
+        btn.textContent = 'Added ✓';
+        btn.disabled = true;
+        setTimeout(()=>{ btn.innerHTML = prev; btn.disabled = false }, 700);
+        // small toast
+        const t = document.createElement('div');
+        t.textContent = btn.dataset.title + ' added';
+        Object.assign(t.style,{position:'fixed',left:'18px',bottom:'18px',background:'#111',color:'#fff',padding:'8px 12px',borderRadius:'8px',zIndex:9999});
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(),900);
+    });
+})();
+</script>
+</body>
+</html>`;
+    });
+    // append switcher after DOM exists
+    if (document.body) document.body.appendChild(switcher);
+    else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(switcher));
+});
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aromas Studio</title>
+<style>
+    :root{--accent:#8b5cf6;--bg:#0f172a;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071129 0%,#0f172a 100%);color:#e6eef8;min-height:100vh;display:flex;flex-direction:column}
+    header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#111827,#1f2937);display:grid;place-items:center;font-weight:800;color:var(--accent)}
+    h1{margin:0;font-size:18px}
+    main{padding:28px;flex:1}
+    .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+    .hero-left{max-width:640px}
+    .eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.6px}
+    .hero h2{margin:6px 0 12px;font-size:36px;line-height:1.02;color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:10px}
+    .thumb{height:180px;border-radius:10px;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .price{color:var(--accent);font-weight:700}
+    .btn{padding:8px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+    .add{background:var(--accent);color:#fff}
+    footer{padding:18px 24px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:680px){.hero{flex-direction:column}}
+</style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo">AS</div>
+            <div>
+                <h1>Aromas Studio</h1>
+                <div style="font-size:12px;color:var(--muted)">Curated scents · Small-batch</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+            <input placeholder="Search scents..." aria-label="search" style="padding:8px 10px;border-radius:999px;border:0;outline:0">
+            <div id="cart" style="background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:10px">Cart: <span id="cnum">0</span></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-left">
+                <div class="eyebrow">New Arrival</div>
+                <h2>Sensory collections, handcrafted</h2>
+                <p style="color:var(--muted);max-width:560px">Small-batch fragrances inspired by nature. Discover woody, floral, and citrus accords with transparent sourcing.</p>
+            </div>
+            <div style="flex:1;display:flex;justify-content:center">
+                <div style="width:260px;height:260px;border-radius:18px;overflow:hidden;box-shadow:0 20px 40px rgba(2,6,23,0.6)">
+                    <img src="https://source.unsplash.com/600x600/?bottle,fragrance" alt="hero" style="width:100%;height:100%;object-fit:cover">
+                </div>
+            </div>
+        </section>
+
+        <section class="grid" id="catalog" aria-live="polite">
+            <article class="card">
+                <div class="thumb"><img src="https://source.unsplash.com/500x500/?citrus,perfume" alt=""></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <div class="meta"><div><div style="font-weight:700">Sun Peel</div><div style="font-size:12px;color:var(--muted)">Bright · Citrus</div></div><div class="price">$45</div></div>
+                    <div style="display:flex;gap:8px"><button class="btn add" data-title="Sun Peel">$45 — Add</button></div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="thumb"><img src="https://source.unsplash.com/500x500/?rose,perfume" alt=""></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <div class="meta"><div><div style="font-weight:700">Velvet Rose</div><div style="font-size:12px;color:var(--muted)">Floral · Soft</div></div><div class="price">$62</div></div>
+                    <div style="display:flex;gap:8px"><button class="btn add" data-title="Velvet Rose">$62 — Add</button></div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="thumb"><img src="https://source.unsplash.com/500x500/?oud,incense" alt=""></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <div class="meta"><div><div style="font-weight:700">Night Oud</div><div style="font-size:12px;color:var(--muted)">Deep · Resinous</div></div><div class="price">$88</div></div>
+                    <div style="display:flex;gap:8px"><button class="btn add" data-title="Night Oud">$88 — Add</button></div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="thumb"><img src="https://source.unsplash.com/500x500/?vanilla,perfume" alt=""></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <div class="meta"><div><div style="font-weight:700">Soft Vanilla</div><div style="font-size:12px;color:var(--muted)">Warm · Gourmand</div></div><div class="price">$52</div></div>
+                    <div style="display:flex;gap:8px"><button class="btn add" data-title="Soft Vanilla">$52 — Add</button></div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer>© Aromas Studio — Simple, sensory, sustainable</footer>
+
+<script>
+(function(){
+    let count = 0;
+    const cnum = document.getElementById('cnum');
+    document.getElementById('catalog').addEventListener('click', function(e){
+        const btn = e.target.closest('.add');
+        if(!btn) return;
+        count++;
+        cnum.textContent = count;
+        const prev = btn.innerHTML;
+        btn.textContent = 'Added ✓';
+        btn.disabled = true;
+        setTimeout(()=>{ btn.innerHTML = prev; btn.disabled = false }, 700);
+        // small toast
+        const t = document.createElement('div');
+        t.textContent = btn.dataset.title + ' added';
+        Object.assign(t.style,{position:'fixed',left:'18px',bottom:'18px',background:'#0b1220',color:'#fff',padding:'8px 12px',borderRadius:'8px',zIndex:9999});
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(),900);
+    });
+})();
+</script>
+</body>
+</html>`;
+        // replace current document with alternate site
+        document.open();
+        document.write(alt);
+        document.close();
+    });
+
+    // append switcher after DOM exists
+    if (document.body) document.body.appendChild(switcher);
+    else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(switcher));
+});
+</script>
+document.addEventListener('DOMContentLoaded', function(){
+    // Perfume-themed background: soft pink/gold gradient over a perfume bottle photo
+    const img = "https://source.unsplash.com/1600x900/?perfume,bottle,rose";
+    document.body.style.backgroundImage =
+        "radial-gradient(circle at 10% 10%, rgba(255,240,245,0.14), transparent 18%), " +
+        "linear-gradient(180deg, rgba(250,240,255,0.22), rgba(250,240,245,0.02)), " +
+        `url("${img}")`;
+    document.body.style.backgroundRepeat = "no-repeat";
+    document.body.style.backgroundPosition = "center";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundAttachment = "fixed";
+    document.body.style.backgroundBlendMode = "overlay, normal, normal";
+});
+</script>
+<html lang="en">
+<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Aurora Perfumes — Buy & Sell Fine Fragrances</title>
+    <title>Perfume Boutique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root{
-            --bg:#f7f7fa; --card:#fff; --muted:#6b7280; --accent:#6d28d9;
-            --accent-2:#f97316; --success:#10b981; --danger:#ef4444;
-            --glass: rgba(255,255,255,0.6);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            --accent:#b565a7;
+            --muted:#f7f5f8;
+            --card-bg:rgba(255,255,255,0.85);
+            --glass: rgba(255,255,255,0.12);
+            --shadow: 0 6px 20px rgba(10,10,10,0.12);
         }
         *{box-sizing:border-box}
-        /* Page background + subtle texture */
         body{
-            background-image:
-                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.00) 40%),
-                linear-gradient(180deg, #f3f4ff 0%, #eef2ff 50%, #f7f7fa 100%);
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            background-size: cover;
+            margin:0;
+            font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+            color:#222;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            min-height:100vh;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.02)),
+                url("https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1600&q=80") center/cover fixed;
         }
-        /* Contact pill: phone number + location */
-        body::after{
-            content: "📞 +1 (555) 123-4567   ·   📍 New York, NY";
-            position: fixed;
-            top: 18px;
-            left: 24px;
-            z-index: 60;
-            background: rgba(255,255,255,0.9);
-            color: #0f172a;
-            font-size: 13px;
-            padding: 8px 12px;
-            border-radius: 999px;
-            box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+
+        /* Header */
+        header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            padding:20px 40px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
             backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            pointer-events: none; /* decorative only; set to auto if you later add links */
+            position:sticky;
+            top:0;
+            z-index:30;
         }
-
-        /* hide contact pill on very small screens to avoid overlap */
-        @media (max-width:420px){
-            body::after{ display:none; }
-        }
-
-        /* Light dotted texture overlay for depth */
-        body::before{
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image: radial-gradient(rgba(15,23,42,0.02) 1px, transparent 1px);
-            background-size: 12px 12px;
-            pointer-events: none;
-            z-index: -1;
-            mix-blend-mode: overlay;
-        }
-
-        /* Make hero-right more photographic/ambient */
-        .hero-right{
-            background-image: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(250,250,255,0.5));
-            position: relative;
-            overflow: hidden;
-        }
-        .hero-right::after{
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle at 20% 30%, rgba(109,40,217,0.08), transparent 25%),
-                              radial-gradient(circle at 80% 70%, rgba(249,115,22,0.06), transparent 20%);
-            pointer-events: none;
-        }
-
-        /* Product image: use a decorative perfume silhouette as background.
-           JS inserts an inline SVG; hide it so the CSS background shows instead. */
-        .img{
+        .brand{
             display:flex;
             align-items:center;
-            justify-content:center;
-            background-color: #fff;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'><rect x='10' y='20' width='100' height='44' rx='8' fill='%23ffffff' fill-opacity='0.14'/><rect x='44' y='10' width='32' height='18' rx='6' fill='%23ffffff' fill-opacity='0.12'/><circle cx='60' cy='42' r='12' fill='%23ffffff' fill-opacity='0.10'/></svg>");
-            background-repeat: no-repeat;
-            background-position: center 42%;
-            background-size: 70% 70%;
-            box-shadow: inset 0 -12px 24px rgba(16,24,40,0.03);
+            gap:12px;
         }
-
-        /* hide the inline svg that JS injects so our image shows */
-        .img svg{ display:none !important; }
-
-        /* Optional: give each product card a tasteful photo-like vignette */
-        .card{
-            position: relative;
-            overflow: visible;
-        }
-        .card::after{
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background: radial-gradient(120px 80px at 50% 22%, rgba(0,0,0,0.02), transparent 40%);
-            border-radius: inherit;
-        }
-
-        /* Small tweak: make logo more glossy */
         .logo{
-            background-image: linear-gradient(135deg, var(--accent), #8b5cf6), radial-gradient(circle at 30% 20%, rgba(255,255,255,0.18), transparent 20%);
+            width:56px;
+            height:56px;
+            border-radius:12px;
+            background:linear-gradient(135deg,#fff 0%, #f9eef9 40%, var(--accent) 100%);
+            display:grid;
+            place-items:center;
+            font-family:Playfair Display, serif;
+            font-weight:700;
+            color:#4a204a;
+            box-shadow:var(--shadow);
         }
-        html,body{height:100%}
-        body{
-            margin:0; background:linear-gradient(180deg,var(--bg),#eef2ff);
-            color:#111827; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+        h1{font-family:Playfair Display, serif; margin:0; font-size:18px; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.35)}
+        .nav{
+            display:flex;
+            gap:12px;
+            align-items:center;
         }
-
-        /* Layout */
-        .container{max-width:1100px;margin:24px auto;padding:16px;}
-        header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-        .brand{display:flex;gap:12px;align-items:center}
-        .logo{
-            width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);
-            display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 6px 18px rgba(109,40,217,0.18)
+        .search{
+            padding:8px 12px;
+            border-radius:999px;
+            border:0;
+            outline:0;
+            width:260px;
+            background:rgba(255,255,255,0.9);
+            box-shadow:0 3px 10px rgba(0,0,0,0.08);
         }
-        h1{font-size:18px;margin:0}
-        .tag{font-size:12px;color:var(--muted)}
-
-        nav{display:flex;gap:8px;align-items:center}
-        .search{display:flex;align-items:center;background:var(--card);padding:8px;border-radius:8px;gap:8px;box-shadow:0 2px 6px rgba(15,23,42,0.04)}
-        .search input{border:0;outline:0;background:transparent;width:220px;font-size:14px}
-        .filters{display:flex;gap:8px;align-items:center}
-
-        button{cursor:pointer;border:0;background:transparent;padding:8px;border-radius:8px}
-        .btn-primary{background:var(--accent);color:white;padding:8px 12px;border-radius:10px}
-        .btn-ghost{background:transparent;color:var(--muted)}
-        .cart-btn{position:relative}
-        .badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:white;font-size:12px;padding:3px 6px;border-radius:999px}
+        .cart{
+            display:flex;
+            gap:8px;
+            align-items:center;
+            color:#fff;
+            font-weight:600;
+        }
+        .cart .count{
+            background:var(--accent);
+            padding:6px 10px;
+            border-radius:999px;
+            color:#fff;
+            font-size:13px;
+            box-shadow:0 4px 12px rgba(181,101,167,0.28);
+        }
 
         /* Hero */
-        .hero{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding:18px;border-radius:12px;background:linear-gradient(90deg,rgba(109,40,217,0.08),rgba(249,115,22,0.04));box-shadow:0 8px 30px rgba(99,102,241,0.05)}
-        .hero-left{flex:1}
-        .hero h2{margin:0 0 6px 0}
-        .hero p{margin:0;color:var(--muted)}
-        .hero-right{width:160px;height:120px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,#fff,rgba(255,255,255,0.6));box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+        .hero{
+            padding:64px 40px 36px;
+            display:flex;
+            gap:40px;
+            align-items:center;
+            color:#fff;
+        }
+        .hero-left{
+            max-width:680px;
+        }
+        .eyebrow{
+            text-transform:uppercase;
+            letter-spacing:1.6px;
+            font-weight:700;
+            color:#fde8ff;
+            opacity:0.95;
+            margin-bottom:12px;
+            font-size:12px;
+        }
+        .hero h2{
+            margin:0 0 18px 0;
+            font-size:44px;
+            line-height:1.02;
+            color:#fff;
+            text-shadow:0 8px 30px rgba(0,0,0,0.45);
+        }
+        .hero p{margin:0 0 22px 0; color:rgba(255,255,255,0.9); max-width:560px}
 
-        /* Products */
-        .controls{display:flex;justify-content:space-between;align-items:center;margin:16px 0}
-        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-        .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:10px}
-        .img{height:140px;border-radius:10px;background:linear-gradient(180deg,#fff, #fafafa);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)}
-        .product-title{font-weight:600;font-size:15px;margin:0}
-        .meta{font-size:13px;color:var(--muted)}
-        .price{font-weight:700;color:var(--accent);font-size:16px}
-        .card-actions{display:flex;gap:8px;margin-top:auto;align-items:center}
+        .cta{
+            padding:12px 20px;
+            border-radius:10px;
+            background:linear-gradient(90deg, var(--accent), #f08fb0);
+            color:white;
+            border:0;
+            font-weight:700;
+            cursor:pointer;
+            box-shadow:0 8px 30px rgba(181,101,167,0.18);
+        }
 
-        /* Cart sidebar */
-        .cart{position:fixed;right:18px;top:80px;width:340px;max-height:80vh;background:var(--card);box-shadow:0 30px 60px rgba(15,23,42,0.12);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
-        .cart h3{margin:0}
-        .cart-item{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfbff)}
-        .qty{display:flex;align-items:center;gap:6px}
-        .small{font-size:13px;color:var(--muted)}
+        /* Products grid */
+        main{padding:28px 40px 60px}
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:20px;
+            margin-top:18px;
+        }
+        .card{
+            background:var(--card-bg);
+            border-radius:14px;
+            padding:12px;
+            box-shadow:var(--shadow);
+            transition:transform .28s ease, box-shadow .28s ease;
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+            overflow:hidden;
+        }
+        .card:hover{transform:translateY(-8px); box-shadow:0 18px 40px rgba(10,10,10,0.18)}
+        .thumb{
+            height:220px;
+            border-radius:12px;
+            overflow:hidden;
+            background:linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.04));
+            display:grid;
+            place-items:center;
+        }
+        .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+        .meta{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
+        }
+        .title{font-weight:600; color:#222}
+        .price{font-weight:700; color:var(--accent)}
+        .desc{font-size:13px; color:#555; margin-top:4px; flex:1}
+        .actions{
+            display:flex;
+            gap:8px;
+            margin-top:8px;
+        }
+        .btn{
+            flex:1;
+            padding:10px 12px;
+            border-radius:10px;
+            border:0;
+            cursor:pointer;
+            font-weight:600;
+        }
+        .add{background:linear-gradient(90deg,#fff,#fff); color:var(--accent); box-shadow:inset 0 -2px 0 rgba(0,0,0,0.03)}
+        .fav{background:transparent; color:#888; border:1px solid rgba(0,0,0,0.06)}
 
-        /* Footer */
-        footer{margin-top:28px;padding:12px;text-align:center;color:var(--muted);font-size:13px}
-
-        /* Responsive */
-        @media (max-width:720px){
-            .hero{flex-direction:column;align-items:flex-start}
-            .search input{width:120px}
-            .cart{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:60vh}
+        /* footer */
+        footer{
+            padding:28px 40px;
+            color:#fff;
+            display:flex;
+            justify-content:space-between;
+            gap:20px;
+            align-items:center;
+            margin-top:36px;
+        }
+        .small{font-size:13px; opacity:0.9}
+        @media (max-width:760px){
+            .hero{flex-direction:column; padding:36px 18px;}
+            header{padding:12px 18px}
+            main{padding:18px}
+            footer{flex-direction:column; align-items:flex-start; gap:12px}
         }
     </style>
 </head>
 <body>
-    <div class="container" id="app">
-        <header>
-            <div class="brand">
-                <div class="logo" aria-hidden>AP</div>
-                <div>
-                    <h1>Aurora Perfumes</h1>
-                    <div class="tag">Fine perfumes — Buy & Sell</div>
-                </div>
+    <header>
+        <div class="brand">
+            <div class="logo">PB</div>
+            <div>
+                <h1>Perfume Boutique</h1>
+                <div style="font-size:12px;color:rgba(255,255,255,0.8)">Exclusive scents · Free samples</div>
             </div>
+        </div>
 
-            <nav aria-label="Main navigation">
-                <div class="search" role="search">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <input id="search" type="search" placeholder="Search perfumes, brands..." />
-                </div>
-                <div class="filters">
-                    <select id="category" title="Filter by category">
-                        <option value="all">All Types</option>
-                        <option value="floral">Floral</option>
-                        <option value="woody">Woody</option>
-                        <option value="fresh">Fresh</option>
-                        <option value="oriental">Oriental</option>
-                    </select>
-                    <select id="sort" title="Sort products">
-                        <option value="featured">Featured</option>
-                        <option value="price-asc">Price ↑</option>
-                        <option value="price-desc">Price ↓</option>
-                        <option value="name-asc">Name A-Z</option>
-                    </select>
-                    <button id="clearFilters" class="btn-ghost" title="Clear filters">Reset</button>
-                    <button id="openCart" class="cart-btn btn-primary" aria-haspopup="dialog" aria-expanded="false">
-                        Cart <span id="cartCount" class="badge" style="display:none">0</span>
-                    </button>
-                </div>
-            </nav>
-        </header>
-
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-left">
-                <h2 id="hero-title">Discover Signature Scents</h2>
-                <p>Buy premium perfumes or list your own. Fast checkout, secure payment, and real reviews.</p>
-                <div style="margin-top:10px;">
-                    <button id="shopNow" class="btn-primary">Shop Now</button>
-                    <button id="sellPerfume" class="btn-ghost">Sell with Us</button>
-                </div>
-            </div>
-            <div class="hero-right" aria-hidden>
-                <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="8" y="8" width="104" height="64" rx="12" fill="url(#g)"/>
-                    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f8faff"/></linearGradient></defs>
+        <nav class="nav" aria-label="Main">
+            <input class="search" placeholder="Search fragrances, e.g. floral, oud..." aria-label="Search">
+            <div class="cart" aria-hidden="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="opacity:0.95">
+                    <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="10" cy="20" r="1.6" fill="white"/>
+                    <circle cx="18" cy="20" r="1.6" fill="white"/>
                 </svg>
+                <div style="font-size:13px">Cart</div>
+                <div class="count" id="cartCount">0</div>
             </div>
-        </section>
+        </nav>
+    </header>
 
-        <section>
-            <div class="controls">
-                <div class="small" id="resultsInfo">Showing products</div>
-                <div style="display:flex;gap:8px;align-items:center">
-                    <label class="small">Price</label>
-                    <input id="maxPrice" type="range" min="10" max="350" value="350" />
-                    <div class="small" id="priceLabel">$350</div>
-                </div>
-            </div>
-
-            <main>
-                <div id="products" class="grid" aria-live="polite"></div>
-            </main>
-        </section>
-
-        <footer>
-            © <span id="year"></span> Aurora Perfumes — Terms & Privacy apply.
-        </footer>
-    </div>
-
-    <!-- Cart (hidden until items added) -->
-    <aside id="cart" class="cart" style="display:none" aria-label="Shopping cart">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3>Cart</h3>
-            <div><button id="closeCart" class="btn-ghost">Close</button></div>
-        </div>
-        <div id="cartItems" style="display:flex;flex-direction:column;gap:8px"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed #eee">
-            <div>
-                <div class="small">Subtotal</div>
-                <div id="subtotal" style="font-weight:700">$0</div>
-            </div>
-            <div style="display:flex;gap:8px">
-                <button id="clearCart" class="btn-ghost">Clear</button>
-                <button id="checkout" class="btn-primary">Checkout</button>
+    <section class="hero" aria-hidden="false">
+        <div class="hero-left">
+            <div class="eyebrow">Curated Collection</div>
+            <h2>Find your signature scent — crafted for every moment</h2>
+            <p>Explore an elegant selection of perfumes from floral and citrus to deep woody oud. Fast shipping and complimentary sample with every order.</p>
+            <div style="display:flex;gap:12px">
+                <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Fragrances</button>
+                <button class="cta" style="background:rgba(255,255,255,0.18)">Gift Sets</button>
             </div>
         </div>
-    </aside>
+        <div style="flex:1; display:flex; justify-content:center;">
+            <div style="width:320px; height:320px; border-radius:18px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.28); transform:rotate(-6deg);">
+                <img src="https://source.unsplash.com/700x700/?perfume,bottle,fragrance" alt="perfume hero" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+        </div>
+    </section>
 
-    <template id="productTpl">
-        <article class="card" role="article">
-            <div class="img" aria-hidden></div>
-            <div>
-                <h4 class="product-title"></h4>
-                <div class="meta"></div>
-                <div class="price"></div>
-            </div>
-            <div class="card-actions">
-                <button class="add btn-primary">Add to cart</button>
-                <button class="view btn-ghost">Details</button>
-            </div>
-        </article>
-    </template>
+    <main>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px">
+            <h2 style="margin:0; color:#fff; font-family:Playfair Display, serif">Featured</h2>
+            <div style="color:rgba(255,255,255,0.9)">Hand-picked scents</div>
+        </div>
+
+        <section id="shop" class="grid" aria-live="polite">
+            <!-- product cards inserted by JS for easy customization -->
+        </section>
+    </main>
+
+    <footer>
+        <div class="small">© Perfume Boutique · Elegance in every bottle</div>
+        <div style="display:flex;gap:12px; align-items:center">
+            <div class="small">Contact</div>
+            <div style="opacity:0.9">support@perfumeboutique.example</div>
+        </div>
+    </footer>
 
     <script>
-        // Sample product data
-        const PRODUCTS = [
-            { id: 'p1', name: 'Moonlight Bloom', brand: 'Eclat', type: 'floral', price: 89, rating:4.6, desc:'A luminous floral bouquet with peony and jasmine.'},
-            { id: 'p2', name: 'Cedar Noir', brand: 'Aurum', type: 'woody', price: 120, rating:4.8, desc:'Warm cedar, vetiver and subtle amber notes.'},
-            { id: 'p3', name: 'Ocean Mist', brand: 'Breeze', type: 'fresh', price: 45, rating:4.2, desc:'Crisp aquatic notes with citrus and sea salt.'},
-            { id: 'p4', name: 'Saffron Dusk', brand: 'Noire', type: 'oriental', price: 160, rating:4.9, desc:'Exotic saffron, rose and smoky oud.'},
-            { id: 'p5', name: 'Velvet Rose', brand: 'Eclat', type: 'floral', price: 75, rating:4.4, desc:'Soft rose layered over creamy musk.'},
-            { id: 'p6', name: 'Citrus Zest', brand: 'Breeze', type: 'fresh', price: 35, rating:4.0, desc:'Bright lemon, bergamot and light neroli.'},
-            { id: 'p7', name: 'Spice Route', brand: 'Aurum', type: 'oriental', price: 140, rating:4.7, desc:'Cardamom, cinnamon and rich leather.'},
-            { id: 'p8', name: 'Forest Whisper', brand: 'Noire', type: 'woody', price: 95, rating:4.5, desc:'Pine, sandalwood and soft green moss.'}
+        const products = [
+            {id:1,title:'Blossom Veil',price:68,tag:'Floral',img:'https://source.unsplash.com/600x600/?perfume,floral'},
+            {id:2,title:'Amber Noir',price:82,tag:'Warm & Spicy',img:'https://source.unsplash.com/600x600/?perfume,amber'},
+            {id:3,title:'Citrus Bloom',price:54,tag:'Citrus',img:'https://source.unsplash.com/600x600/?perfume,citrus'},
+            {id:4,title:'Velvet Oud',price:120,tag:'Oud',img:'https://source.unsplash.com/600x600/?perfume,oud'},
+            {id:5,title:'Silk Powder',price:72,tag:'Powdery',img:'https://source.unsplash.com/600x600/?perfume,minimal'},
+            {id:6,title:'Midnight Lace',price:98,tag:'Oriental',img:'https://source.unsplash.com/600x600/?perfume,luxury'}
         ];
 
-        // State & persistence
-        let state = {
-            products: PRODUCTS.slice(),
-            query: '',
-            category: 'all',
-            sort: 'featured',
-            maxPrice: 350,
-            cart: JSON.parse(localStorage.getItem('cart')||'{}')
-        };
-
-        // Elements
-        const productsEl = document.getElementById('products');
-        const tpl = document.getElementById('productTpl');
-        const searchEl = document.getElementById('search');
-        const categoryEl = document.getElementById('category');
-        const sortEl = document.getElementById('sort');
-        const maxPriceEl = document.getElementById('maxPrice');
-        const priceLabel = document.getElementById('priceLabel');
-        const resultsInfo = document.getElementById('resultsInfo');
+        const grid = document.querySelector('.grid');
         const cartCount = document.getElementById('cartCount');
-        const cartEl = document.getElementById('cart');
-        const cartItemsEl = document.getElementById('cartItems');
-        const subtotalEl = document.getElementById('subtotal');
-        const openCartBtn = document.getElementById('openCart');
-        const closeCartBtn = document.getElementById('closeCart');
-        const clearCartBtn = document.getElementById('clearCart');
-        const checkoutBtn = document.getElementById('checkout');
-        const clearFiltersBtn = document.getElementById('clearFilters');
-        const yearEl = document.getElementById('year');
+        let cart = 0;
 
-        // Utils
-        const format = v => '$' + v.toFixed(2);
-        const saveCart = () => localStorage.setItem('cart', JSON.stringify(state.cart));
-
-        // Render products
-        function renderProducts(){
-            const q = state.query.trim().toLowerCase();
-            let list = state.products.filter(p=>{
-                if(state.category !== 'all' && p.type !== state.category) return false;
-                if(p.price > state.maxPrice) return false;
-                if(q && !(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))) return false;
-                return true;
-            });
-
-            if(state.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
-            if(state.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
-            if(state.sort==='name-asc') list.sort((a,b)=>a.name.localeCompare(b.name));
-            // featured: keep original order
-
-            productsEl.innerHTML = '';
-            resultsInfo.textContent = `${list.length} product(s) found`;
-
-            list.forEach(p=>{
-                const node = tpl.content.cloneNode(true);
-                const art = node.querySelector('.card');
-                const img = node.querySelector('.img');
-                const title = node.querySelector('.product-title');
-                const meta = node.querySelector('.meta');
-                const price = node.querySelector('.price');
-                const add = node.querySelector('.add');
-                const view = node.querySelector('.view');
-
-                // Simple SVG perfume bottle preview (color derived from id)
-                const color = ['#f97316','#6d28d9','#06b6d4','#ef4444','#10b981','#f59e0b','#8b5cf6','#0ea5a4'][Math.abs(hash(p.id))%8];
-                img.innerHTML = `<svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                    <rect x="10" y="20" width="100" height="44" rx="8" fill="${color}" opacity="0.14"/>
-                    <rect x="44" y="10" width="32" height="18" rx="6" fill="${color}" opacity="0.18"/>
-                    <circle cx="60" cy="42" r="12" fill="${color}" opacity="0.24"/>
-                </svg>`;
-
-                title.textContent = p.name;
-                meta.textContent = `${p.brand} • ${p.type} • ${p.rating}★`;
-                price.textContent = format(p.price);
-
-                add.addEventListener('click', ()=> addToCart(p.id));
-                view.addEventListener('click', ()=> showDetails(p));
-                productsEl.appendChild(node);
-            });
-        }
-
-        function hash(s){
-            let h=0; for(let i=0;i<s.length;i++) h = ((h<<5)-h)+s.charCodeAt(i); return h;
-        }
-
-        // Cart functions
-        function addToCart(productId, qty=1){
-            state.cart[productId] = (state.cart[productId]||0) + qty;
-            saveCart(); renderCart(); showCart(true);
-        }
-
-        function removeFromCart(productId){
-            delete state.cart[productId];
-            saveCart(); renderCart();
-        }
-
-        function changeQty(productId, delta){
-            const cur = state.cart[productId]||0;
-            const n = cur + delta;
-            if(n <= 0) removeFromCart(productId);
-            else { state.cart[productId] = n; saveCart(); renderCart(); }
-        }
-
-        function clearCart(){
-            state.cart = {}; saveCart(); renderCart(); hideCart();
-        }
-
-        function renderCart(){
-            const items = Object.entries(state.cart);
-            cartItemsEl.innerHTML = '';
-            if(items.length===0){
-                cartItemsEl.innerHTML = '<div class="small">Your cart is empty.</div>';
-                subtotalEl.textContent = format(0);
-                cartCount.style.display='none';
-                openCartBtn.setAttribute('aria-expanded','false');
-                return;
-            }
-            cartCount.style.display='inline-block';
-            cartCount.textContent = items.reduce((s,[_id,qty])=>s+qty,0);
-            let total = 0;
-            items.forEach(([id,qty])=>{
-                const p = PRODUCTS.find(x=>x.id===id);
-                if(!p) return;
-                total += p.price * qty;
-                const el = document.createElement('div');
-                el.className = 'cart-item';
-                el.innerHTML = `
-                    <div style="width:56px;height:56px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)">${p.brand[0]||'P'}</div>
-                    <div style="flex:1">
-                        <div style="font-weight:700">${p.name}</div>
-                        <div class="small">${p.brand} • ${format(p.price)}</div>
+        function createCard(p){
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="thumb"><img src="${p.img}" alt="${p.title}"></div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                    <div class="meta"><div>
+                        <div class="title">${p.title}</div>
+                        <div style="font-size:12px;color:#777">${p.tag}</div>
                     </div>
-                    <div style="display:flex;flex-direction:column;align-items:end;gap:6px">
-                        <div class="qty">
-                            <button class="btn-ghost dec" title="Decrease">−</button>
-                            <div class="small">${qty}</div>
-                            <button class="btn-ghost inc" title="Increase">+</button>
-                        </div>
-                        <button class="btn-ghost rem small" title="Remove">Remove</button>
+                    <div class="price">$${p.price}</div></div>
+                    <div class="desc">Hand-blended perfume with long-lasting notes. Free sample included.</div>
+                    <div class="actions">
+                        <button class="btn add" data-id="${p.id}">Add to Cart</button>
+                        <button class="btn fav" title="Add to wishlist">♡</button>
                     </div>
-                `;
-                el.querySelector('.inc').addEventListener('click', ()=> changeQty(id,1));
-                el.querySelector('.dec').addEventListener('click', ()=> changeQty(id,-1));
-                el.querySelector('.rem').addEventListener('click', ()=> removeFromCart(id));
-                cartItemsEl.appendChild(el);
+                </div>
+            `;
+            return card;
+        }
+
+        products.forEach(p => grid.appendChild(createCard(p)));
+
+        // add to cart interaction
+        grid.addEventListener('click', (e) => {
+            const btn = e.target.closest('.add');
+            if(!btn) return;
+            cart++;
+            cartCount.textContent = cart;
+            const id = btn.dataset.id;
+            btn.textContent = 'Added';
+            btn.disabled = true;
+            setTimeout(()=>{ btn.textContent='Add to Cart'; btn.disabled=false }, 900);
+            // brief toast
+            const t = document.createElement('div');
+            t.textContent = 'Added to cart';
+            Object.assign(t.style, {
+                position:'fixed', right:'20px', bottom:'20px', background:'rgba(0,0,0,0.7)', color:'#fff',
+                padding:'10px 14px', borderRadius:'8px', zIndex:9999, fontWeight:600
             });
-            subtotalEl.textContent = format(total);
-        }
-
-        // UI helpers
-        function showCart(show=true){ cartEl.style.display = show ? 'flex' : 'none'; openCartBtn.setAttribute('aria-expanded', String(show)); }
-        function hideCart(){ showCart(false); }
-
-        // Product details modal (simple alert style)
-        function showDetails(p){
-            const body = `${p.name} — ${p.brand}\nType: ${p.type}\nRating: ${p.rating}★\n\n${p.desc}\n\nPrice: ${format(p.price)}\n\nClick OK to add to cart.`;
-            if(confirm(body)) addToCart(p.id);
-        }
-
-        // Search & filters
-        function applyFilters(){
-            state.query = searchEl.value;
-            state.category = categoryEl.value;
-            state.sort = sortEl.value;
-            state.maxPrice = Number(maxPriceEl.value);
-            priceLabel.textContent = '$' + state.maxPrice;
-            renderProducts();
-        }
-
-        // Events
-        searchEl.addEventListener('input', ()=> applyFilters());
-        categoryEl.addEventListener('change', ()=> applyFilters());
-        sortEl.addEventListener('change', ()=> applyFilters());
-        maxPriceEl.addEventListener('input', ()=> applyFilters());
-        clearFiltersBtn.addEventListener('click', ()=>{
-            searchEl.value=''; categoryEl.value='all'; sortEl.value='featured'; maxPriceEl.value=350; applyFilters();
+            document.body.appendChild(t);
+            setTimeout(()=> t.remove(),900);
         });
 
-        openCartBtn.addEventListener('click', ()=> showCart(true));
-        closeCartBtn.addEventListener('click', ()=> hideCart());
-        clearCartBtn.addEventListener('click', ()=> { if(confirm('Clear cart?')) clearCart(); });
-        checkoutBtn.addEventListener('click', ()=>{
-            const items = Object.keys(state.cart);
-            if(items.length===0){ alert('Cart is empty.'); return; }
-            // Simulated checkout flow
-            const name = prompt('Enter your name for checkout:');
-            if(!name) return;
-            alert(`Thank you, ${name}! Your order has been placed.\nWe will contact you for shipping and payment.`);
-            clearCart();
+        // simple search filter
+        document.querySelector('.search').addEventListener('input', (e)=>{
+            const q = e.target.value.trim().toLowerCase();
+            grid.innerHTML = '';
+            const filtered = products.filter(p => (p.title + ' ' + p.tag).toLowerCase().includes(q));
+            (filtered.length?filtered:products).forEach(p => grid.appendChild(createCard(p)));
         });
-
-        // Small UX behaviors
-        document.getElementById('shopNow').addEventListener('click', ()=> { window.scrollTo({top: document.getElementById('products').offsetTop - 20, behavior:'smooth'}); });
-        document.getElementById('sellPerfume').addEventListener('click', ()=> {
-            const title = prompt('Perfume title:'); if(!title) return;
-            const price = Number(prompt('Price (USD):', '50')) || 50;
-            const type = prompt('Type (floral/woody/fresh/oriental):', 'floral') || 'floral';
-            const brand = prompt('Brand name:', 'Indie') || 'Indie';
-            const id = 'p' + (Math.random()*1e6|0);
-            const newP = { id, name:title, brand, type, price, rating:4.3, desc:'User-listed perfume.' };
-            PRODUCTS.push(newP);
-            state.products = PRODUCTS.slice();
-            applyFilters();
-            alert('Your listing has been created and is visible to buyers.');
-        });
-
-        // Init
-        (function init(){
-            yearEl.textContent = new Date().getFullYear();
-            maxPriceEl.min = 10; maxPriceEl.max = 350; maxPriceEl.value = state.maxPrice;
-            priceLabel.textContent = '$' + state.maxPrice;
-            state.products = PRODUCTS.slice();
-            renderProducts();
-            renderCart();
-        })();
-
     </script>
 </body>
 </html>
